@@ -29,5 +29,5 @@ Preconditions:
 ## Gotchas
 
 - The home page renders recipe titles as `<h2>` inside cards and has no `<h1>` element; `"h1": null` in `home-*-audit.json` is expected.
-- `RecipeCard` nests `<TagBadge>` (`<a>`) links inside the outer card `<a href="/recipes/<slug>">`. Browsers split the outer anchor into multiple links (including an empty link before the tag) and leave the `更新: ...` paragraph outside any anchor; click the card thumbnail or `<h2>` heading ref when navigating to a recipe.
-- External `i.imgur.com` thumbnails (for example `卵焼き` at `https://i.imgur.com/gBkThkC.jpeg`) currently return HTTP `403` when requested with a local `Referer: http://127.0.0.1:...` header because `<img>` does not set `referrerpolicy="no-referrer"`. These appear in `brokenImages` in audit JSON while local requests remain clean (`failedLocalRequests: 0`).
+- Recipe cards have one named recipe link covering the card and separate tag links above it. Thumbnail, title, and update-date clicks open the recipe; tag clicks open `/tags/<slug>`. Keyboard focus reaches each link without empty or nested anchors.
+- External images use `referrerpolicy="no-referrer"`. Imgur thumbnails and hero images should return HTTP `200` with `naturalWidth > 0`, including on local verification routes.

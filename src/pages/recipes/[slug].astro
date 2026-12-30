@@ -33,6 +33,7 @@ const { ingredients, steps, metadata } = parseCooklang(recipe.body);
         />
       ) : (
         <img
+          referrerpolicy="no-referrer"
           src={recipe.thumbnail.url}
           alt={recipe.title}
           width={recipe.thumbnail.width}

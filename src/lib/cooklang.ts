@@ -29,18 +29,18 @@ function parseAmount(raw: string): { quantity?: number | string; units?: string 
   const qRaw = trimmed.slice(0, sep).trim();
   const uRaw = trimmed.slice(sep + 1).trim();
   const num = Number(qRaw);
-  const quantity = Number.isNaN(num) ? qRaw : num;
+  const quantity = qRaw ? (Number.isNaN(num) ? qRaw : num) : undefined;
   return uRaw ? { quantity, units: uRaw } : { quantity };
 }
 
 // Matches (in order):
-//   @name{amount}  — ingredient with braces  (name: any chars except @#~{ and newline)
+//   @name{amount}{unit?} — ingredient with braces  (name: any chars except @#~{ and newline)
 //   #name{amount}  — cookware with braces
 //   ~name{amount}  — timer with braces (name may be empty)
 //   @word          — ingredient without braces (Unicode letters/digits, stops at punctuation)
 //   #word          — cookware without braces
 const TOKEN_RE =
-  /(@)([^@#~{\n]+?)\{([^}]*)\}|(#)([^@#~{\n]+?)\{([^}]*)\}|(~)([^@#~{\n]*?)\{([^}]*)\}|(@)([\p{L}\p{N}_]+)|(#)([\p{L}\p{N}_]+)/gu;
+  /(@)([^@#~{\n]+?)\{([^}]*)\}(?:\{(?<ingredientUnits>[^}]*)\})?|(#)([^@#~{\n]+?)\{([^}]*)\}|(~)([^@#~{\n]*?)\{([^}]*)\}|(@)([\p{L}\p{N}_]+)|(#)([\p{L}\p{N}_]+)/gu;
 
 function parseLine(line: string): Step {
   const items: Step = [];
@@ -54,19 +54,26 @@ function parseLine(line: string): Step {
 
     if (match[1] !== undefined) {
       // @name{amount}
-      items.push({ type: 'ingredient', name: match[2].trim(), ...parseAmount(match[3]) });
-    } else if (match[4] !== undefined) {
+      items.push({
+        type: 'ingredient',
+        name: match[2].trim(),
+        ...parseAmount(match[3]),
+        ...(match.groups?.ingredientUnits !== undefined
+          ? { units: match.groups.ingredientUnits.trim() || undefined }
+          : {}),
+      });
+    } else if (match[5] !== undefined) {
       // #name{amount}
-      items.push({ type: 'cookware', name: match[5].trim(), ...parseAmount(match[6]) });
-    } else if (match[7] !== undefined) {
+      items.push({ type: 'cookware', name: match[6].trim(), ...parseAmount(match[7]) });
+    } else if (match[8] !== undefined) {
       // ~name{amount}
-      items.push({ type: 'timer', name: match[8].trim(), ...parseAmount(match[9]) });
-    } else if (match[10] !== undefined) {
+      items.push({ type: 'timer', name: match[9].trim(), ...parseAmount(match[10]) });
+    } else if (match[11] !== undefined) {
       // @word
-      items.push({ type: 'ingredient', name: match[11] });
-    } else if (match[12] !== undefined) {
+      items.push({ type: 'ingredient', name: match[12] });
+    } else if (match[13] !== undefined) {
       // #word
-      items.push({ type: 'cookware', name: match[13] });
+      items.push({ type: 'cookware', name: match[14] });
     }
 
     lastIndex = (match.index ?? 0) + match[0].length;
