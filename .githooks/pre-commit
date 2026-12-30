@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+is_truthy() {
+	local val="${1:-}"
+	[[ -n "$val" && "$val" != "0" && "$val" != "false" ]]
+}
+
+if is_truthy "${CI:-}" || is_truthy "${WORKERS_CI:-}" || is_truthy "${CF_PAGES:-}" || is_truthy "${SKIP_SIMPLE_GIT_HOOKS:-}"; then
+	exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+if [[ ! -d "${REPO_ROOT}/node_modules" ]]; then
+	exit 0
+fi
+
+(cd "$REPO_ROOT" && npx biome check --write --staged --no-errors-on-unmatched .)
