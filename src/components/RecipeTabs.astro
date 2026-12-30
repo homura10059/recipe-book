@@ -18,7 +18,7 @@ const { body, ingredients, steps } = Astro.props;
       role="tab"
       data-tab="rendered"
       aria-selected="true"
-      class="px-4 py-2 text-sm border-b-2 border-mustard text-mustard -mb-px transition-colors"
+      class="px-4 py-2 text-sm border-b-2 border-transparent text-stone-400 -mb-px transition-colors aria-selected:border-mustard aria-selected:text-mustard aria-[selected=false]:hover:text-stone-600"
     >
       レシピ
     </button>
@@ -26,7 +26,7 @@ const { body, ingredients, steps } = Astro.props;
       role="tab"
       data-tab="source"
       aria-selected="false"
-      class="px-4 py-2 text-sm border-b-2 border-transparent text-stone-400 -mb-px transition-colors hover:text-stone-600"
+      class="px-4 py-2 text-sm border-b-2 border-transparent text-stone-400 -mb-px transition-colors aria-selected:border-mustard aria-selected:text-mustard aria-[selected=false]:hover:text-stone-600"
     >
       Cooklang
     </button>
@@ -76,10 +76,6 @@ const { body, ingredients, steps } = Astro.props;
         tabs.forEach((t) => {
           const isActive = t.dataset.tab === target;
           t.setAttribute('aria-selected', String(isActive));
-          t.classList.toggle('border-mustard', isActive);
-          t.classList.toggle('text-mustard', isActive);
-          t.classList.toggle('border-transparent', !isActive);
-          t.classList.toggle('text-stone-400', !isActive);
         });
 
         panels.forEach((panel) => {

@@ -20,6 +20,31 @@ describe('parseCooklang', () => {
     expect(ingredients[0].units).toBe('g');
   });
 
+  it.each([
+    ['@水{3}{大さじ}', { name: '水', quantity: 3, units: '大さじ' }],
+    ['@塩{1/2}{小さじ}', { name: '塩', quantity: '1/2', units: '小さじ' }],
+    ['@卵{3}{個}', { name: '卵', quantity: 3, units: '個' }],
+    ['@水{3%大さじ}', { name: '水', quantity: 3, units: '大さじ' }],
+    ['@塩{1/2%小さじ}', { name: '塩', quantity: '1/2', units: '小さじ' }],
+    ['@卵{3}', { name: '卵', quantity: 3 }],
+    ['@卵{3}{}', { name: '卵', quantity: 3 }],
+    ['@塩{}{小さじ}', { name: '塩', units: '小さじ' }],
+    ['@塩{%小さじ}', { name: '塩', units: '小さじ' }],
+    ['@塩{}', { name: '塩' }],
+    ['@塩{}{}', { name: '塩' }],
+    ['@水{ 0 }{ ml }', { name: '水', quantity: 0, units: 'ml' }],
+  ])('食材 %s の分量と単位を抽出し手順に波括弧を残さない', (token, expected) => {
+    const { ingredients, steps } = parseCooklang(`加える ${token} 。`);
+    expect(ingredients).toEqual([expected]);
+    expect(steps).toEqual([
+      [
+        { type: 'text', value: '加える ' },
+        { type: 'ingredient', ...expected },
+        { type: 'text', value: ' 。' },
+      ],
+    ]);
+  });
+
   it('複数の食材をパースする', () => {
     const { ingredients } = parseCooklang('Mix @egg{2} and @milk{200%ml}.');
     expect(ingredients).toHaveLength(2);
